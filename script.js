@@ -2,6 +2,7 @@
 let map;
 let currentPositionMarker = null;
 let helpMarkers = [];
+let sharedMarkers = [];
 let userPosition = null;
 
 // Initialize the map
@@ -16,6 +17,9 @@ function initMap() {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
+    
+    // Update UI status
+    updateStatusBar();
     
     console.log("Map initialized");
 }
@@ -85,6 +89,9 @@ function pinCurrentLocation() {
     // Store marker reference
     helpMarkers.push(helpMarker);
     
+    // Update status bar
+    updateStatusBar();
+    
     // Show confirmation
     alert('Your location has been pinned! Click "Request Help" to send details about your situation.');
     
@@ -105,6 +112,9 @@ function clearAllPins() {
     
     // Clear the array
     helpMarkers = [];
+    
+    // Update status bar
+    updateStatusBar();
     
     alert('All pins cleared.');
     console.log("All pins cleared");
@@ -139,6 +149,108 @@ function requestHelp() {
     console.log("Help requested with message:", message);
 }
 
+// Export pins as JSON
+function exportPins() {
+    if (helpMarkers.length === 0) {
+        alert('No pins to export.');
+        return;
+    }
+    
+    const pins = helpMarkers.map(marker => ({
+        latitude: marker.getLatLng().lat,
+        longitude: marker.getLatLng().lng,
+        message: document.getElementById('helpMessage').value || 'No message provided',
+        timestamp: new Date().toISOString()
+    }));
+    
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(pins, null, 2));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "help-pins.json");
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+    
+    alert('Pins exported! You can share this file with others.');
+}
+
+// Import pins from JSON
+function importPins() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json';
+    
+    input.onchange = e => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.readAsText(file, 'UTF-8');
+        
+        reader.onload = readerEvent => {
+            try {
+                const content = readerEvent.target.result;
+                const pins = JSON.parse(content);
+                
+                // Clear existing shared markers
+                sharedMarkers.forEach(marker => map.removeLayer(marker));
+                sharedMarkers = [];
+                
+                // Add imported pins to the map
+                pins.forEach(pin => {
+                    const sharedMarker = L.marker([pin.latitude, pin.longitude]).addTo(map)
+                        .bindPopup(`<div><strong>Shared Help Request</strong><br>${pin.message || 'No message'}<br><em>Posted: ${new Date(pin.timestamp).toLocaleString()}</em></div>`);
+                    sharedMarkers.push(sharedMarker);
+                });
+                
+                // Update status bar
+                updateStatusBar();
+                
+                alert(`Imported ${pins.length} help requests from other users.`);
+            } catch (error) {
+                console.error('Error importing pins:', error);
+                alert('Failed to import pins. Please make sure the file is a valid JSON file.');
+            }
+        };
+    };
+    
+    input.click();
+}
+
+// Load sample shared pins (for demonstration)
+function loadSamplePins() {
+    // Clear existing shared markers
+    sharedMarkers.forEach(marker => map.removeLayer(marker));
+    sharedMarkers = [];
+    
+    // Add sample shared pins to the map
+    const samplePins = [
+        { lat: 40.7138, lng: -74.0050, message: "Need help with directions", timestamp: new Date().toISOString() },
+        { lat: 40.7118, lng: -74.0070, message: "Lost and need assistance", timestamp: new Date().toISOString() },
+        { lat: 40.7158, lng: -74.0030, message: "Medical emergency", timestamp: new Date().toISOString() }
+    ];
+    
+    samplePins.forEach(pin => {
+        const sharedMarker = L.marker([pin.lat, pin.lng]).addTo(map)
+            .bindPopup(`<div><strong>Sample Help Request</strong><br>${pin.message}<br><em>This is a sample pin for demonstration.</em></div>`);
+        sharedMarkers.push(sharedMarker);
+    });
+    
+    // Update status bar
+    updateStatusBar();
+    
+    alert('Sample pins loaded for demonstration. In a full implementation with a backend, these would be real pins from other users.');
+}
+
+// Update status bar with pin counts
+function updateStatusBar() {
+    document.getElementById('localPinsCount').textContent = helpMarkers.length;
+    document.getElementById('sharedPinsCount').textContent = sharedMarkers.length;
+    
+    // Update connection status (shows offline for GitHub Pages version)
+    const connectionStatus = document.getElementById('connectionStatus');
+    connectionStatus.textContent = 'Offline (GitHub Pages)';
+    connectionStatus.className = 'status-value offline';
+}
+
 // Add event listeners when the page loads
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize the map
@@ -149,4 +261,14 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('pinLocationBtn').addEventListener('click', pinCurrentLocation);
     document.getElementById('clearPinsBtn').addEventListener('click', clearAllPins);
     document.getElementById('requestHelpBtn').addEventListener('click', requestHelp);
+    
+    // Add event listeners for export/import buttons
+    document.getElementById('exportPinsBtn').addEventListener('click', exportPins);
+    document.getElementById('importPinsBtn').addEventListener('click', importPins);
+    
+    // Add event listener for sample pins button
+    document.getElementById('loadSamplePinsBtn').addEventListener('click', loadSamplePins);
+    
+    // Load sample pins on startup for demonstration
+    loadSamplePins();
 });

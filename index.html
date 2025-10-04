@@ -19,6 +19,23 @@
             <button id="getLocationBtn" class="btn-primary">Get My Location</button>
             <button id="pinLocationBtn" class="btn-secondary" disabled>Pin My Location</button>
             <button id="clearPinsBtn" class="btn-danger">Clear All Pins</button>
+            <button id="exportPinsBtn" class="btn-info">Export My Pins</button>
+            <button id="importPinsBtn" class="btn-info">Import Pins</button>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-label">Your Pins:</span>
+                <span id="localPinsCount" class="status-value">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Shared Pins:</span>
+                <span id="sharedPinsCount" class="status-value">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Status:</span>
+                <span id="connectionStatus" class="status-value">Offline</span>
+            </div>
         </div>
         
         <div class="map-container">
@@ -31,6 +48,28 @@
             <div class="help-form">
                 <textarea id="helpMessage" placeholder="Describe your situation (optional)"></textarea>
                 <button id="requestHelpBtn" class="btn-help">Request Help</button>
+            </div>
+            
+            <div class="sharing-section">
+                <h3>Sharing Help Requests</h3>
+                <p><strong>GitHub Pages Version:</strong> This version stores your pins locally in your browser. To share pins with others:</p>
+                <ol>
+                    <li>Click "Export My Pins" to download your pins as a JSON file</li>
+                    <li>Share this file with others through email, messaging, etc.</li>
+                    <li>Others can click "Import Pins" to load your help requests</li>
+                </ol>
+                
+                <button id="loadSamplePinsBtn" class="btn-sample">Load Sample Pins</button>
+                
+                <div class="feature-note">
+                    <strong>Full Version:</strong> With a backend server, this app could:
+                    <ul>
+                        <li>Show real-time pins from other users who need help</li>
+                        <li>Allow responders to see help requests automatically</li>
+                        <li>Enable communication between users</li>
+                    </ul>
+                    <p>Contact the developer to set up a backend version with MongoDB.</p>
+                </div>
             </div>
         </div>
     </div>
