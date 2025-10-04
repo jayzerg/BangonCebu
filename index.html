@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help Map Navigation</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Help Map Navigation</h1>
+            <p>Pin your location when you need assistance</p>
+        </header>
+        
+        <div class="controls">
+            <button id="getLocationBtn" class="btn-primary">Get My Location</button>
+            <button id="pinLocationBtn" class="btn-secondary" disabled>Pin My Location</button>
+            <button id="clearPinsBtn" class="btn-danger">Clear All Pins</button>
+        </div>
+        
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+        
+        <div class="help-panel">
+            <h2>Need Help?</h2>
+            <p>Click "Get My Location" to find your current position, then "Pin My Location" to mark it for help.</p>
+            <div class="help-form">
+                <textarea id="helpMessage" placeholder="Describe your situation (optional)"></textarea>
+                <button id="requestHelpBtn" class="btn-help">Request Help</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Leaflet.js -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
